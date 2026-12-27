@@ -29,6 +29,14 @@ func init() {
 	mime.AddExtensionType(".svg", "image/svg+xml")
 }
 
+func isFlatpak() bool {
+	if runtime.GOOS != "linux" {
+		return false
+	}
+	_, err := os.Stat("/.flatpak-info")
+	return err == nil
+}
+
 // findBrowser wykrywa przegladarke obslugujaca tryb aplikacji (--app) zaleznie od systemu operacyjnego
 func findBrowser() (string, bool) {
 	if runtime.GOOS == "windows" {
@@ -59,7 +67,14 @@ func findBrowser() (string, bool) {
 		"vivaldi",
 	}
 
+	flatpak := isFlatpak()
 	for _, b := range linuxCandidates {
+		if flatpak {
+			if err := exec.Command("flatpak-spawn", "--host", "which", b).Run(); err == nil {
+				return b, true
+			}
+			continue
+		}
 		if path, err := exec.LookPath(b); err == nil {
 			return path, true
 		}
@@ -107,6 +122,7 @@ func main() {
 
 	targetURL := fmt.Sprintf("http://127.0.0.1:%d/#", port)
 	browserExe, isAppModeSupported := findBrowser()
+	flatpak := isFlatpak()
 
 	if !isAppModeSupported {
 		// Domyslny otwieracz zaleznie od systemu
@@ -117,7 +133,11 @@ func main() {
 		case "darwin":
 			cmd = exec.Command("open", targetURL)
 		default: // linux
-			cmd = exec.Command("xdg-open", targetURL)
+			if flatpak {
+				cmd = exec.Command("flatpak-spawn", "--host", "xdg-open", targetURL)
+			} else {
+				cmd = exec.Command("xdg-open", targetURL)
+			}
 		}
 		_ = cmd.Run()
 		select {}
@@ -137,7 +157,13 @@ func main() {
 		"--no-default-browser-check",
 	}
 
-	cmd := exec.Command(browserExe, args...)
+	var cmd *exec.Cmd
+	if flatpak {
+		spawnArgs := append([]string{"--host", browserExe}, args...)
+		cmd = exec.Command("flatpak-spawn", spawnArgs...)
+	} else {
+		cmd = exec.Command(browserExe, args...)
+	}
 	_ = cmd.Run() // Blokuje do zamkniecia okna przez uzytkownika
 
 	ctx, cancel := context.WithTimeout(context.Background(), 500*time.Millisecond)

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Photopea Desktop
+Comment=Lightweight local launcher for Photopea (Offline)
+Exec=photopea-desktop
+Icon=photopea-desktop
+Terminal=false
+Type=Application
+Categories=Graphics;2DGraphics;RasterGraphics;
+StartupWMClass=photopea

@@ -127,6 +127,42 @@ chmod +x Photopea_Linux_Compressed
 ./Photopea_Linux_Compressed
 ```
 
+### Linux Packaging (`.deb`, `AppImage`, `Flatpak`)
+
+All three Linux packaging scripts live under `packaging/` and read the prebuilt `Photopea_Linux_Compressed` / `Photopea_Linux` binary (or compile it automatically if `src-go/assets/` is present). Output packages are written to `dist/`.
+
+#### `.deb` (Debian / Ubuntu / Linux Mint)
+
+```bash
+chmod +x packaging/deb/build-deb.sh
+./packaging/deb/build-deb.sh
+sudo dpkg -i dist/photopea-desktop_0.1.0_amd64.deb
+```
+
+#### `AppImage`
+
+Requires [`appimagetool`](https://github.com/AppImage/appimagetool/releases) in `PATH` and `src-go/assets/promo/icon512.png`:
+
+```bash
+chmod +x packaging/appimage/build-appimage.sh
+./packaging/appimage/build-appimage.sh
+./dist/Photopea_Desktop-0.1.0-x86_64.AppImage
+```
+
+#### `Flatpak`
+
+Requires `flatpak`, `flatpak-builder`, and the `org.freedesktop.Platform//24.08` runtime + SDK:
+
+```bash
+flatpak install flathub org.freedesktop.Platform//24.08 org.freedesktop.Sdk//24.08
+chmod +x packaging/flatpak/build-flatpak.sh
+./packaging/flatpak/build-flatpak.sh
+flatpak install --user dist/Photopea_Desktop-0.1.0-x86_64.flatpak
+flatpak run com.github.jakubix30.PhotopeaDesktop
+```
+
+> Inside a Flatpak sandbox, the launcher detects `/.flatpak-info` and opens the host's Chromium browser (or `xdg-open`) via `flatpak-spawn --host` using the `--talk-name=org.freedesktop.Flatpak` permission.
+
 ---
 
 ## Repository Structure
@@ -134,9 +170,16 @@ chmod +x Photopea_Linux_Compressed
 ```text
 photopea-desktop/
 ├── src-go/
-│   ├── main.go                 # Main Go launcher (embed + HTTP server + --app mode)
+│   ├── main.go                 # Main Go launcher (embed + HTTP server + --app / Flatpak mode)
 │   ├── go.mod                  # Go 1.24 module
 │   └── icon.rc                 # Optional Windows icon resource (requires photopea.ico)
+├── packaging/
+│   ├── photopea-desktop.desktop
+│   ├── deb/build-deb.sh
+│   ├── appimage/build-appimage.sh
+│   └── flatpak/
+│       ├── com.github.jakubix30.PhotopeaDesktop.yml
+│       └── build-flatpak.sh
 ├── src/                        # Alternative C# launcher (.NET 10 + WebView2)
 │   ├── Form1.cs
 │   ├── Form1.Designer.cs

@@ -1,0 +1,34 @@
+app-id: com.github.jakubix30.PhotopeaDesktop
+runtime: org.freedesktop.Platform
+runtime-version: '24.08'
+sdk: org.freedesktop.Sdk
+command: photopea-desktop
+
+finish-args:
+  # Embedded localhost HTTP server + launching host browser
+  - --share=network
+  - --talk-name=org.freedesktop.Flatpak
+  # Optional desktop integration
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+
+modules:
+  - name: photopea-desktop
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 photopea-desktop /app/bin/photopea-desktop
+      - install -Dm644 photopea-desktop.desktop /app/share/applications/com.github.jakubix30.PhotopeaDesktop.desktop
+      - sed -i 's/^Icon=.*/Icon=com.github.jakubix30.PhotopeaDesktop/' /app/share/applications/com.github.jakubix30.PhotopeaDesktop.desktop
+      - |
+        if [ -f icon512.png ]; then
+          install -Dm644 icon512.png /app/share/icons/hicolor/512x512/apps/com.github.jakubix30.PhotopeaDesktop.png
+        fi
+    sources:
+      - type: file
+        path: stage/photopea-desktop
+      - type: file
+        path: stage/photopea-desktop.desktop
+      - type: file
+        path: stage/icon512.png
