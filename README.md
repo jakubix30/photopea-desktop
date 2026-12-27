@@ -4,6 +4,8 @@ A lightweight desktop launcher written in **Go** (with an optional **C# / .NET 1
 
 The launcher starts an embedded in-memory HTTP server on a random loopback port (`127.0.0.1:<port>`), serves static assets bundled via `//go:embed assets/*`, and opens the editor in an isolated browser app window (`--app` mode — no tabs, address bar, extensions, or translate popups). When you close the window, the server shuts down automatically.
 
+![Photopea Desktop Launcher](docs/screenshot.png)
+
 > [!NOTE]
 > **Version:** `v0.1.0`
 >
