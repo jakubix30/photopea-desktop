@@ -1,0 +1,20 @@
+# Build artifacts & binaries
+*.exe
+*.dll
+*.pdb
+Photopea_Linux*
+**/bin/
+**/obj/
+src-go/icon.syso
+
+# Proprietary Photopea assets & local app bundle (not redistributed)
+src-go/assets/
+app/
+*.ico
+
+# Visual Studio / temp
+*.user
+*.suo
+.vs/
+*.tmp
+Photopea_App_Profile/
