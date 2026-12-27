@@ -1,42 +1,42 @@
 # Photopea Desktop Launcher (Windows & Linux)
 
-Lekki launcher desktopowy w **Go** (z opcjonalnym wariantem **C# / .NET 10 + WebView2**) do uruchamiania lokalnej kopii **Photopea** jako samodzielnej aplikacji okienkowej na **Windows** i **Linux**.
+A lightweight desktop launcher written in **Go** (with an optional **C# / .NET 10 + WebView2** alternative) for running a local copy of **Photopea** as a standalone app window on **Windows** and **Linux**.
 
-Launcher uruchamia wbudowany miniserwer HTTP w pamięci RAM na losowym porcie loopback (`127.0.0.1:<port>`), serwuje pliki osadzone w binarce przez `//go:embed assets/*` i otwiera edytor w odizolowanym oknie aplikacji (`--app`, tryb bez kart, pasków, rozszerzeń i tłumacza). Po zamknięciu okna serwer automatycznie kończy działanie.
+The launcher starts an embedded in-memory HTTP server on a random loopback port (`127.0.0.1:<port>`), serves static assets bundled via `//go:embed assets/*`, and opens the editor in an isolated browser app window (`--app` mode — no tabs, address bar, extensions, or translate popups). When you close the window, the server shuts down automatically.
 
 > [!NOTE]
-> **Wersja:** `v0.1.0`
+> **Version:** `v0.1.0`
 >
-> **Zastrzeżenie (Disclaimer):** To repozytorium zawiera **wyłącznie kod źródłowy launchera i skrypty budowania**. Nie zawiera zastrzeżonych plików ani zasobów Photopea (`src-go/assets/`, `app/` oraz gotowe binarki nie są dołączane do publicznego repozytorium). Wszystkie prawa do Photopea należą do jej autora (Ivan Kutskir).
+> **Disclaimer:** This repository contains **only the launcher source code and build scripts**. It does not redistribute proprietary Photopea files or assets (`src-go/assets/`, `app/`, icons, and prebuilt binaries are excluded). All rights to Photopea belong to its author (Ivan Kutskir).
 
 ---
 
-## Funkcje
+## Features
 
-- **Jeden plik binarny (~6 MB po kompresji UPX)** dla Windows (`Photopea_Compressed.exe`) i Linux (`Photopea_Linux_Compressed`).
-- **Osadzanie zasobów w pamięci (`//go:embed`)** — brak luźnych folderów obok pliku wykonywalnego.
-- **Brak okna konsoli na Windows** (`-H=windowsgui`).
-- **Dynamiczny, wolny port lokalny** (`127.0.0.1:0`) — brak konfliktów z innymi usługami.
-- **Tryb bezramkowego okna (`--app`)**:
-  - Windows: Edge lub Chrome.
-  - Linux: `chromium`, `chromium-browser`, `google-chrome`, `brave-browser`, `microsoft-edge`, `vivaldi` (lub fallback do `xdg-open`).
-- **Odchudzone flagi Chromium** — wyłączone rozszerzenia, synchronizacja, ruch w tle i popup tłumaczenia strony (`--disable-translate`, `--disable-features=Translate,TranslateUI,SidePanel,OptimizationHints`).
-- **Automatyczne sprzątanie** — po zamknięciu okna proces kończy działanie i zamyka lokalny serwer.
-
----
-
-## Czy to działa offline i czy się aktualizuje?
-
-- **Rdzeń edytora działa w 100% offline.** W `index.html` zmienna `fromCDN` sprawdza `window.location.host == "www.photopea.com"`, więc przy uruchomieniu z `127.0.0.1:<port>` główne pliki (`style/*.css`, `code/ext/*`, `code/dbs/*`, `code/pp/*`, `*.wasm`) ładowane są lokalnie z wnętrza binarki.
-- **Funkcje chmurowe wymagają internetu.** Opcjonalne integracje (np. szablony online, dyski w chmurze Google Drive/Dropbox, Imgur, Pixabay, funkcje AI, płatności) odwołują się do zewnętrznych serwerów.
-- **Animacje sezonowe (np. śnieg)** działają również w 100% offline — kod Photopea sprawdza lokalną datę systemową (`new Date().getMonth()` / `getDate()`).
-- **Brak automatycznych aktualizacji.** Pliki są zamrożone w binarce w momencie kompilacji (`//go:embed`). Aby zaktualizować Photopea, należy podmienić zawartość `src-go/assets/` i ponownie zbudować projekt.
+- **Single binary (~6 MB with UPX compression)** for Windows (`Photopea_Compressed.exe`) and Linux (`Photopea_Linux_Compressed`).
+- **Embedded assets in memory (`//go:embed`)** — no loose folders next to the executable.
+- **No console window on Windows** (`-H=windowsgui`).
+- **Dynamic free loopback port** (`127.0.0.1:0`) — avoids conflicts with other local services.
+- **Frameless app mode (`--app`)**:
+  - Windows: Microsoft Edge or Google Chrome.
+  - Linux: `chromium`, `chromium-browser`, `google-chrome`, `brave-browser`, `microsoft-edge`, `vivaldi` (falls back to `xdg-open`).
+- **Slimmed-down Chromium flags** — disables extensions, sync, background networking, and translation popups (`--disable-translate`, `--disable-features=Translate,TranslateUI,SidePanel,OptimizationHints`).
+- **Automatic cleanup** — closing the app window stops the embedded HTTP server cleanly.
 
 ---
 
-## Jak uzyskać / zaktualizować pliki Photopea (`src-go/assets/`)
+## Is It Offline? Does It Auto-Update?
 
-Aby skompilować launcher z własną lokalną kopią Photopea, utwórz katalog `src-go/assets/` i umieść w nim aktualne pliki statyczne edytora:
+- **The core editor runs 100% offline.** In `index.html`, `fromCDN` checks `window.location.host == "www.photopea.com"`. When served from `127.0.0.1:<port>`, all core assets (`style/*.css`, `code/ext/*`, `code/dbs/*`, `code/pp/*`, `*.wasm`) are loaded locally from inside the binary.
+- **Cloud features require internet.** Optional integrations (online templates, Google Drive/Dropbox, Imgur, Pixabay, AI features, payments) connect to external servers.
+- **Seasonal animations (e.g. falling snow)** also run offline — Photopea checks your local system date (`new Date().getMonth()` / `getDate()`).
+- **No auto-updates.** Assets are statically embedded at build time (`//go:embed`). To update Photopea, replace the files in `src-go/assets/` and rebuild.
+
+---
+
+## How to Obtain / Update Photopea Assets (`src-go/assets/`)
+
+To build the launcher with your own local copy of Photopea, create `src-go/assets/` and place the static editor files inside:
 
 ```text
 src-go/assets/
@@ -58,67 +58,67 @@ src-go/assets/
 └── templates/
 ```
 
-### Jak pobrać nowszą wersję danych lokalnie?
+### Steps to Grab Updated Assets
 
-1. **Otwórz `https://www.photopea.com` w przeglądarce** i wciśnij `F12` (DevTools) → zakładka **Network** (wyłącz cache).
-2. Odśwież stronę (`Ctrl+Shift+R`) i uruchom edytor — sprawdź w `index.html` aktualne nazwy głównych plików w tablicy `fls`:
+1. **Open `https://www.photopea.com` in your browser**, press `F12` (DevTools) → **Network** tab (disable cache).
+2. Hard-refresh (`Ctrl+Shift+R`) and launch the editor. Inspect `index.html` to find the current filenames inside the `fls` array:
    - `style/all*.css`
    - `code/ext/ext*.js`
    - `code/dbs/DBS*.js`
    - `code/pp/pp*.js`
-   - (oraz pliki `*.wasm` z `code/ext/`, np. `hb.wasm`, `fribidi.wasm`).
-3. Zapisz zaktualizowane pliki do odpowiednich podfolderów w `src-go/assets/` (lub użyj własnego lokalnego lustra / kopii strony).
-4. **Wyłącz popup tłumaczenia w `src-go/assets/index.html`** (opcjonalnie):
-   Zmień znacznik `<html>` i dodaj tagi meta w `<head>`:
+   - (plus `*.wasm` files in `code/ext/`, such as `hb.wasm` and `fribidi.wasm`).
+3. Save the updated files into the matching subfolders under `src-go/assets/` (or copy them from your own local mirror).
+4. **Disable the browser translate popup in `src-go/assets/index.html`** (optional):
+   Update `<html>` and add meta tags inside `<head>`:
    ```html
-   <html lang="pl" translate="no" class="notranslate">
+   <html lang="en" translate="no" class="notranslate">
        <head>
            <meta charset="utf-8" />
            <meta name="google" content="notranslate" />
            <meta name="robots" content="notranslate" />
    ```
-5. Upewnij się, że w `index.html` główny skrypt nadal używa lokalnej ścieżki poza domeną `www.photopea.com` (standardowo `var fromCDN = window.location.host=="www.photopea.com" && !window.location.href.endsWith("nocdn");`).
-6. Przebuduj plik wykonywalny (sekcja poniżej).
+5. Verify that `index.html` still avoids the CDN when not hosted on `www.photopea.com` (by default: `var fromCDN = window.location.host=="www.photopea.com" && !window.location.href.endsWith("nocdn");`).
+6. Rebuild the executable (see below).
 
 ---
 
-## Kompilacja (Windows & Linux)
+## Building (Windows & Linux)
 
-### Wymagania
+### Requirements
 
-- **Go 1.24+** (wymagane)
-- **UPX** (opcjonalnie, do kompresji binarki z ~14 MB do ~6 MB)
-- **windres** z MinGW/LLVM-MinGW (opcjonalnie, tylko jeśli chcesz osadzić własną ikonę `src-go/photopea.ico` w pliku `.exe`)
+- **Go 1.24+** (required)
+- **UPX** (optional, shrinks binaries from ~14 MB to ~6 MB)
+- **windres** from MinGW/LLVM-MinGW (optional, only needed to embed your own `src-go/photopea.ico` into the Windows `.exe`)
 
-### Szybkie budowanie (Windows)
+### Quick Build (Windows)
 
-Po umieszczeniu plików w `src-go/assets/` uruchom:
+After placing your files in `src-go/assets/`, run:
 
 ```bat
 build_single_exe.bat
 ```
 
-Skrypt wygeneruje:
+This outputs:
 - `Photopea_Windows.exe` / `Photopea_Compressed.exe` (Windows x64)
 - `Photopea_Linux` / `Photopea_Linux_Compressed` (Linux x64)
 
-### Ręczna kompilacja w Go
+### Manual Go Build
 
 ```bash
 cd src-go
 
-# Windows x64 (bez okna konsoli)
+# Windows x64 (no console window)
 GOOS=windows GOARCH=amd64 go build -ldflags="-H=windowsgui -s -w" -o ../Photopea_Windows.exe
 
 # Linux x64
 GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -o ../Photopea_Linux
 
-# Opcjonalna kompresja UPX
+# Optional UPX compression
 upx --best --force-overwrite ../Photopea_Windows.exe -o ../Photopea_Compressed.exe
 upx --best --force-overwrite ../Photopea_Linux -o ../Photopea_Linux_Compressed
 ```
 
-### Uruchomienie na Linuksie
+### Running on Linux
 
 ```bash
 chmod +x Photopea_Linux_Compressed
@@ -127,28 +127,28 @@ chmod +x Photopea_Linux_Compressed
 
 ---
 
-## Struktura repozytorium
+## Repository Structure
 
 ```text
 photopea-desktop/
 ├── src-go/
-│   ├── main.go                 # Główny launcher Go (embed + serwer HTTP + tryb --app)
-│   ├── go.mod                  # Moduł Go 1.24
-│   └── icon.rc                 # Opcjonalny zasób ikony dla Windows (wymaga photopea.ico)
-├── src/                        # Alternatywny launcher C# (.NET 10 + WebView2)
+│   ├── main.go                 # Main Go launcher (embed + HTTP server + --app mode)
+│   ├── go.mod                  # Go 1.24 module
+│   └── icon.rc                 # Optional Windows icon resource (requires photopea.ico)
+├── src/                        # Alternative C# launcher (.NET 10 + WebView2)
 │   ├── Form1.cs
 │   ├── Form1.Designer.cs
 │   ├── Program.cs
 │   └── PhotopeaLauncher.csproj
-├── build_single_exe.bat        # Kompilacja Windows + Linux oraz kompresja UPX
-├── build.bat                   # Kompilacja launchera C#/.NET
-├── photopea.desktop            # Wpis .desktop dla środowisk graficznych Linux
-├── RELEASE_NOTES.md            # Opis wydania v0.1.0
+├── build_single_exe.bat        # Cross-build Windows + Linux with UPX compression
+├── build.bat                   # Build script for the C#/.NET launcher
+├── photopea.desktop            # Linux .desktop entry
+├── RELEASE_NOTES.md            # Release notes for v0.1.0
 └── README.md
 ```
 
 ---
 
-## Licencja
+## License
 
-Kod źródłowy launchera w tym repozytorium jest udostępniany na użytek własny / edukacyjny. **Photopea** jest znakiem towarowym i zamkniętym oprogramowaniem należącym do Ivana Kutskira — to repozytorium nie jest w żaden sposób powiązane z Photopea.
+The launcher source code in this repository is provided for personal and educational use. **Photopea** is proprietary software and a trademark owned by Ivan Kutskir — this project is not affiliated with Photopea.

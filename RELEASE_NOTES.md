@@ -1,25 +1,25 @@
 # Photopea Desktop Launcher v0.1.0
 
-Pierwsze publiczne wydanie lekkiego launchera desktopowego w **Go** dla lokalnych kopii **Photopea** na **Windows** i **Linux**.
+First public release of the lightweight **Go** desktop launcher for running local copies of **Photopea** on **Windows** and **Linux**.
 
 > [!IMPORTANT]
-> To wydanie zawiera **kod źródłowy launchera** (bez zasobów Photopea w repozytorium). Aby skompilować własną binarkę (~6 MB z UPX), pobierz pliki statyczne Photopea do `src-go/assets/` zgodnie z instrukcją w `README.md` i uruchom `build_single_exe.bat`.
+> This release contains the **launcher source code only** (proprietary Photopea assets are not included). To build your own single binary (~6 MB with UPX), place the static Photopea files in `src-go/assets/` as described in `README.md` and run `build_single_exe.bat`.
 
-## Co nowego w v0.1.0
+## What's New in v0.1.0
 
-- **Pojedynczy plik binarny (Go + `//go:embed`)** — lokalny serwer HTTP w pamięci RAM na losowym porcie loopback (`127.0.0.1:0`), brak okna konsoli na Windows (`-H=windowsgui`).
-- **Wsparcie Windows + Linux** — automatyczne wykrywanie przeglądarek Chromium (`msedge`, `chrome`, `chromium`, `brave-browser`, `vivaldi`) i uruchamianie w odizolowanym trybie `--app` (fallback do `xdg-open` na Linuksie).
-- **Kompresja UPX** — gotowy skrypt `build_single_exe.bat` buduje i kompresuje binarki dla Windows x64 i Linux x64 (~14 MB → ~6 MB).
-- **Czyste flagi uruchomieniowe** — usunięto flagę `msSmartScreenProtection` (brak żółtego paska ostrzeżeń w Edge) oraz dodano blokadę popupów tłumaczenia (`--disable-translate`, `--disable-features=Translate,TranslateUI,SidePanel,OptimizationHints`).
-- **Alternatywny launcher C#/.NET 10 (WebView2)** w katalogu `src/` oraz plik `photopea.desktop` dla Linuksa.
+- **Single binary (Go + `//go:embed`)** — embedded in-memory HTTP server on a random loopback port (`127.0.0.1:0`), with no console window on Windows (`-H=windowsgui`).
+- **Windows & Linux support** — auto-detects Chromium-based browsers (`msedge`, `chrome`, `chromium`, `brave-browser`, `vivaldi`) and launches in isolated `--app` mode (falls back to `xdg-open` on Linux).
+- **UPX compression** — `build_single_exe.bat` cross-builds and compresses both Windows x64 and Linux x64 binaries (~14 MB → ~6 MB).
+- **Clean browser flags** — removed `msSmartScreenProtection` (no Edge warning banner) and disabled translate popups (`--disable-translate`, `--disable-features=Translate,TranslateUI,SidePanel,OptimizationHints`).
+- **Alternative C# / .NET 10 (WebView2) launcher** in `src/`, plus a `photopea.desktop` file for Linux desktops.
 
-## Offline i aktualizacje
+## Offline & Updates
 
-- **Rdzeń edytora działa offline** — przy uruchamianiu z `127.0.0.1:<port>` główne pliki JS/CSS/WASM ładowane są lokalnie z binarki (nawet animacje sezonowe działają z daty systemowej).
-- **Brak auto-aktualizacji** — zasoby są osadzane statycznie podczas kompilacji. Instrukcja ręcznego pobrania nowszych plików znajduje się w `README.md`.
-- **Funkcje chmurowe** (szablony online, dyski w chmurze, AI, Imgur/Pixabay) wymagają dostępu do internetu.
+- **Core editor works offline** — when served from `127.0.0.1:<port>`, core JS/CSS/WASM assets load locally from the binary (seasonal animations also run from the local system clock).
+- **No auto-updates** — assets are statically embedded at build time. See `README.md` for instructions on manually updating `src-go/assets/`.
+- **Cloud features** (online templates, cloud storage, AI tools, Imgur/Pixabay) require an internet connection.
 
-## Budowanie
+## Building
 
 ```bash
 cd src-go
